@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+{{template "head" .}}
+<body>
+{{template "navbar" .}}
+<div class="container-fluid mt-4">
+{{template "alerts" .}}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-journal-text text-secondary"></i> {{.title}}</h2>
+</div>
+{{if .isDetail}}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">日志详情 #{{.logEntry.ID}}</h5>
+                <a href="/logs" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> 返回列表</a>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr><th width="150">请求方法</th><td><span class="badge bg-primary">{{.logEntry.Method}}</span></td></tr>
+                    <tr><th>请求路径</th><td><code>{{.logEntry.Path}}</code></td></tr>
+                    <tr><th>状态码</th>
+                        <td>{{if lt .logEntry.StatusCode 300}}<span class="badge bg-success">{{.logEntry.StatusCode}}</span>
+                        {{else if lt .logEntry.StatusCode 400}}<span class="badge bg-warning">{{.logEntry.StatusCode}}</span>
+                        {{else}}<span class="badge bg-danger">{{.logEntry.StatusCode}}</span>{{end}}</td>
+                    </tr>
+                    <tr><th>延迟</th><td>{{.logEntry.LatencyMs}} ms</td></tr>
+                    <tr><th>客户端IP</th><td><code>{{.logEntry.ClientIP}}</code></td></tr>
+                    <tr><th>User-Agent</th><td>{{.logEntry.UserAgent}}</td></tr>
+                    <tr><th>是否错误</th><td>{{if .logEntry.IsError}}<span class="badge bg-danger">是</span>{{else}}<span class="badge bg-success">否</span>{{end}}</td></tr>
+                    <tr><th>错误信息</th><td>{{.logEntry.ErrorMessage}}</td></tr>
+                    <tr><th>请求时间</th><td>{{.logEntry.CreatedAt.Format "2006-01-02 15:04:05"}}</td></tr>
+                </table>
+                <hr>
+                <h6>请求体</h6>
+                <pre class="bg-light p-3 rounded"><code>{{.logEntry.RequestBody}}</code></pre>
+                <h6>响应体</h6>
+                <pre class="bg-light p-3 rounded"><code>{{.logEntry.ResponseBody}}</code></pre>
+            </div>
+        </div>
+    </div>
+</div>
+{{else}}
+<div class="card">
+    <div class="card-body">
+        {{if .logs}}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr><th>ID</th><th>方法</th><th>路径</th><th>状态码</th><th>延迟(ms)</th><th>客户端IP</th><th>错误</th><th>时间</th><th>操作</th></tr>
+                </thead>
+                <tbody>
+                    {{range .logs}}
+                    <tr>
+                        <td>{{.ID}}</td>
+                        <td><span class="badge bg-primary">{{.Method}}</span></td>
+                        <td><code>{{.Path}}</code></td>
+                        <td>{{if lt .StatusCode 300}}<span class="badge bg-success">{{.StatusCode}}</span>
+                        {{else if lt .StatusCode 400}}<span class="badge bg-warning">{{.StatusCode}}</span>
+                        {{else}}<span class="badge bg-danger">{{.StatusCode}}</span>{{end}}</td>
+                        <td>{{.LatencyMs}}</td>
+                        <td><code>{{.ClientIP}}</code></td>
+                        <td>{{if .IsError}}<span class="badge bg-danger">错误</span>{{else}}<span class="badge bg-success">正常</span>{{end}}</td>
+                        <td>{{.CreatedAt.Format "01-02 15:04:05"}}</td>
+                        <td><a href="/logs/{{.ID}}" class="btn btn-outline-primary btn-sm"><i class="bi bi-eye"></i> 详情</a></td>
+                    </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+        <nav>
+            <ul class="pagination justify-content-center">
+                {{if gt .page 1}}
+                <li class="page-item"><a class="page-link" href="/logs?page={{.page | add -1}}">上一页</a></li>
+                {{end}}
+                <li class="page-item disabled"><span class="page-link">第 {{.page}}/{{.totalPages}} 页 (共 {{.total}} 条)</span></li>
+                {{if lt .page .totalPages}}
+                <li class="page-item"><a class="page-link" href="/logs?page={{.page | add 1}}">下一页</a></li>
+                {{end}}
+            </ul>
+        </nav>
+        {{else}}
+        <div class="text-center py-5">
+            <i class="bi bi-inbox text-muted" style="font-size: 3rem;"></i>
+            <p class="text-muted mt-2">暂无请求日志</p>
+        </div>
+        {{end}}
+    </div>
+</div>
+{{end}}
+</div>
+{{template "footer" .}}
+{{template "scripts" .}}
+</body>
+</html>

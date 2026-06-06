@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+{{template "head" .}}
+<body>
+{{template "navbar" .}}
+<div class="container-fluid mt-4">
+{{template "alerts" .}}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-server text-primary"></i> {{.title}}</h2>
+    <a href="/services" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> 返回列表
+    </a>
+</div>
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="POST" action="{{if .isEdit}}/services/{{.svc.ID}}/edit{{else}}/services/create{{end}}">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">服务名称 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="name" name="name" value="{{if .svc}}{{.svc.Name}}{{end}}" placeholder="例如: 用户服务" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="description" class="form-label">描述</label>
+                        <textarea class="form-control" id="description" name="description" rows="2">{{if .svc}}{{.svc.Description}}{{end}}</textarea>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label for="protocol" class="form-label">协议</label>
+                            <select class="form-select" id="protocol" name="protocol">
+                                <option value="http" {{if .svc}}{{if eq .svc.Protocol "http"}}selected{{end}}{{end}}>HTTP</option>
+                                <option value="https" {{if .svc}}{{if eq .svc.Protocol "https"}}selected{{end}}{{end}}>HTTPS</option>
+                                <option value="grpc" {{if .svc}}{{if eq .svc.Protocol "grpc"}}selected{{end}}{{end}}>gRPC</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="host" class="form-label">主机地址 <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="host" name="host" value="{{if .svc}}{{.svc.Host}}{{end}}" placeholder="例如: localhost" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="port" class="form-label">端口</label>
+                            <input type="number" class="form-control" id="port" name="port" value="{{if .svc}}{{.svc.Port}}{{else}}80{{end}}">
+                        </div>
+                    </div>
+                    <div class="row g-3 mt-1">
+                        <div class="col-md-4">
+                            <label for="health_check_path" class="form-label">健康检查路径</label>
+                            <input type="text" class="form-control" id="health_check_path" name="health_check_path" value="{{if .svc}}{{.svc.HealthCheckPath}}{{else}}/health{{end}}">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="health_check_interval" class="form-label">检查间隔(秒)</label>
+                            <input type="number" class="form-control" id="health_check_interval" name="health_check_interval" value="{{if .svc}}{{.svc.HealthCheckInterval}}{{else}}30{{end}}">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="timeout" class="form-label">超时(秒)</label>
+                            <input type="number" class="form-control" id="timeout" name="timeout" value="{{if .svc}}{{.svc.Timeout}}{{else}}30{{end}}">
+                        </div>
+                    </div>
+                    <div class="row g-3 mt-1">
+                        <div class="col-md-4">
+                            <label for="retries" class="form-label">重试次数</label>
+                            <input type="number" class="form-control" id="retries" name="retries" value="{{if .svc}}{{.svc.Retries}}{{else}}3{{end}}">
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> {{if .isEdit}}更新服务{{else}}创建服务{{end}}
+                        </button>
+                        <a href="/services" class="btn btn-outline-secondary ms-2">取消</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+{{template "footer" .}}
+{{template "scripts" .}}
+</body>
+</html>

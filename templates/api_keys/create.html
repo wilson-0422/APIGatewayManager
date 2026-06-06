@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+{{template "head" .}}
+<body>
+{{template "navbar" .}}
+<div class="container-fluid mt-4">
+{{template "alerts" .}}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-key text-warning"></i> {{.title}}</h2>
+    <a href="/api-keys" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> 返回列表</a>
+</div>
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <form method="POST" action="/api-keys/create">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">密钥名称 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="name" name="name" value="{{if .key}}{{.key.Name}}{{end}}" placeholder="例如: 生产环境密钥" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="rate_limit_id" class="form-label">关联限流规则</label>
+                        <select class="form-select" id="rate_limit_id" name="rate_limit_id">
+                            <option value="0">不限流</option>
+                            {{range .rateLimits}}
+                            <option value="{{.ID}}" {{if $.key}}{{if eq $.key.RateLimitID .ID}}selected{{end}}{{end}}>{{.Name}}</option>
+                            {{end}}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="expires_at" class="form-label">到期时间</label>
+                        <input type="datetime-local" class="form-control" id="expires_at" name="expires_at" value="{{if .key}}{{if .key.ExpiresAt}}{{.key.ExpiresAt.Format "2006-01-02T15:04"}}{{end}}{{end}}">
+                        <small class="text-muted">留空表示永不过期</small>
+                    </div>
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle"></i> 创建密钥</button>
+                        <a href="/api-keys" class="btn btn-outline-secondary ms-2">取消</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+{{template "footer" .}}
+{{template "scripts" .}}
+</body>
+</html>

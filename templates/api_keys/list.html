@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+{{template "head" .}}
+<body>
+{{template "navbar" .}}
+<div class="container-fluid mt-4">
+{{template "alerts" .}}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-key text-warning"></i> {{.title}}</h2>
+    <a href="/api-keys/create" class="btn btn-primary"><i class="bi bi-plus-circle"></i> 创建密钥</a>
+</div>
+<div class="card">
+    <div class="card-body">
+        {{if .keys}}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr><th>ID</th><th>名称</th><th>密钥</th><th>到期时间</th><th>状态</th><th>创建时间</th><th>操作</th></tr>
+                </thead>
+                <tbody>
+                    {{range .keys}}
+                    <tr>
+                        <td>{{.ID}}</td>
+                        <td><strong>{{.Name}}</strong></td>
+                        <td><code class="key-value">{{.KeyValue}}</code></td>
+                        <td>{{if .ExpiresAt}}{{.ExpiresAt.Format "2006-01-02"}}{{else}}<span class="text-muted">永久</span>{{end}}</td>
+                        <td>{{if .IsActive}}<span class="badge bg-success">活跃</span>{{else}}<span class="badge bg-danger">禁用</span>{{end}}</td>
+                        <td>{{.CreatedAt.Format "2006-01-02 15:04"}}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-outline-secondary" onclick="copyToClipboard('{{.KeyValue}}')" title="复制密钥"><i class="bi bi-clipboard"></i></button>
+                                <form method="POST" action="/api-keys/{{.ID}}/toggle" class="d-inline" onsubmit="return confirmToggle(event)">
+                                    <button type="submit" class="btn btn-outline-info"><i class="bi bi-{{if .IsActive}}pause{{else}}play{{end}}"></i></button>
+                                </form>
+                                <form method="POST" action="/api-keys/{{.ID}}/delete" class="d-inline" onsubmit="return confirmDelete(event)">
+                                    <button type="submit" class="btn btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+        {{else}}
+        <div class="text-center py-5">
+            <i class="bi bi-inbox text-muted" style="font-size: 3rem;"></i>
+            <p class="text-muted mt-2">暂无API密钥</p>
+        </div>
+        {{end}}
+    </div>
+</div>
+</div>
+{{template "footer" .}}
+{{template "scripts" .}}
+</body>
+</html>

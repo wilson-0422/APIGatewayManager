@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+{{template "head" .}}
+<body>
+{{template "navbar" .}}
+<div class="container-fluid mt-4">
+{{template "alerts" .}}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-puzzle" style="color:#6f42c1;"></i> {{.title}}</h2>
+    <a href="/plugins/create" class="btn btn-primary"><i class="bi bi-plus-circle"></i> 创建插件</a>
+</div>
+<div class="card">
+    <div class="card-body">
+        {{if .plugins}}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr><th>ID</th><th>名称</th><th>类型</th><th>配置</th><th>状态</th><th>创建时间</th><th>操作</th></tr>
+                </thead>
+                <tbody>
+                    {{range .plugins}}
+                    <tr>
+                        <td>{{.ID}}</td>
+                        <td><strong>{{.Name}}</strong></td>
+                        <td><span class="badge bg-secondary">{{.PluginType}}</span></td>
+                        <td><code>{{.ConfigJSON}}</code></td>
+                        <td>{{if .IsActive}}<span class="badge bg-success">活跃</span>{{else}}<span class="badge bg-danger">禁用</span>{{end}}</td>
+                        <td>{{.CreatedAt.Format "2006-01-02 15:04"}}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <form method="POST" action="/plugins/{{.ID}}/toggle" class="d-inline" onsubmit="return confirmToggle(event)">
+                                    <button type="submit" class="btn btn-outline-info"><i class="bi bi-{{if .IsActive}}pause{{else}}play{{end}}"></i></button>
+                                </form>
+                                <form method="POST" action="/plugins/{{.ID}}/delete" class="d-inline" onsubmit="return confirmDelete(event)">
+                                    <button type="submit" class="btn btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+        {{else}}
+        <div class="text-center py-5">
+            <i class="bi bi-inbox text-muted" style="font-size: 3rem;"></i>
+            <p class="text-muted mt-2">暂无认证插件</p>
+        </div>
+        {{end}}
+    </div>
+</div>
+</div>
+{{template "footer" .}}
+{{template "scripts" .}}
+</body>
+</html>

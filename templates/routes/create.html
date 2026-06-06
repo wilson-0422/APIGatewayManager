@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+{{template "head" .}}
+<body>
+{{template "navbar" .}}
+<div class="container-fluid mt-4">
+{{template "alerts" .}}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-signpost-2 text-success"></i> {{.title}}</h2>
+    <a href="/routes" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> 返回列表</a>
+</div>
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="POST" action="{{if .isEdit}}/routes/{{.route.ID}}/edit{{else}}/routes/create{{end}}">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">路由名称 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="name" name="name" value="{{if .route}}{{.route.Name}}{{end}}" placeholder="例如: 用户列表" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="path" class="form-label">路径 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="path" name="path" value="{{if .route}}{{.route.Path}}{{end}}" placeholder="例如: /api/users" required>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label for="method" class="form-label">请求方法</label>
+                            <select class="form-select" id="method" name="method">
+                                <option value="GET" {{if .route}}{{if eq .route.Method "GET"}}selected{{end}}{{end}}>GET</option>
+                                <option value="POST" {{if .route}}{{if eq .route.Method "POST"}}selected{{end}}{{end}}>POST</option>
+                                <option value="PUT" {{if .route}}{{if eq .route.Method "PUT"}}selected{{end}}{{end}}>PUT</option>
+                                <option value="DELETE" {{if .route}}{{if eq .route.Method "DELETE"}}selected{{end}}{{end}}>DELETE</option>
+                                <option value="PATCH" {{if .route}}{{if eq .route.Method "PATCH"}}selected{{end}}{{end}}>PATCH</option>
+                                <option value="OPTIONS" {{if .route}}{{if eq .route.Method "OPTIONS"}}selected{{end}}{{end}}>OPTIONS</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="service_id" class="form-label">上游服务 <span class="text-danger">*</span></label>
+                            <select class="form-select" id="service_id" name="service_id" required>
+                                <option value="">请选择服务</option>
+                                {{range .services}}
+                                <option value="{{.ID}}" {{if $.route}}{{if eq $.route.ServiceID .ID}}selected{{end}}{{end}}>{{.Name}}</option>
+                                {{end}}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="priority" class="form-label">优先级</label>
+                            <input type="number" class="form-control" id="priority" name="priority" value="{{if .route}}{{.route.Priority}}{{else}}10{{end}}">
+                        </div>
+                    </div>
+                    <div class="row g-3 mt-1">
+                        <div class="col-md-6">
+                            <div class="form-check form-switch mt-4">
+                                <input class="form-check-input" type="checkbox" id="strip_path" name="strip_path" value="1" {{if .route}}{{if .route.StripPath}}checked{{end}}{{else}}checked{{end}}>
+                                <label class="form-check-label" for="strip_path">剥离路径前缀</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-check form-switch mt-4">
+                                <input class="form-check-input" type="checkbox" id="preserve_host" name="preserve_host" value="1" {{if .route}}{{if .route.PreserveHost}}checked{{end}}{{end}}>
+                                <label class="form-check-label" for="preserve_host">保留原始Host头</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="description" class="form-label">描述</label>
+                        <textarea class="form-control" id="description" name="description" rows="2">{{if .route}}{{.route.Description}}{{end}}</textarea>
+                    </div>
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle"></i> {{if .isEdit}}更新路由{{else}}创建路由{{end}}</button>
+                        <a href="/routes" class="btn btn-outline-secondary ms-2">取消</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+{{template "footer" .}}
+{{template "scripts" .}}
+</body>
+</html>
